@@ -1,0 +1,4 @@
+# config.yml
+channel: ""
+list-command: "playerlist"
+distance: 3
