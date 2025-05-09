@@ -22,8 +22,6 @@ import java.util.Map;
 import java.util.logging.Level;
 
 public class Addon extends SimpleAddon {
-    private static final String TARGET_WORD = "playerlist";
-    private static final int DISTANCE_THRESHOLD = 3;
     private DiscordBot bot;
     private final BungeePlayerList plugin;
 
@@ -62,10 +60,9 @@ public class Addon extends SimpleAddon {
         }
     }
 
+
     public void handleCommand(MessageReceivedEvent event) {
         Server server = Server.getInstance();
-
-        EmbedBuilder builder = new EmbedBuilder();
 
         int playerCount = 0;
         StringBuilder desc = null;
@@ -79,30 +76,33 @@ public class Addon extends SimpleAddon {
 
             Map<String, List<String>> playerList = server.getServersAndPlayers();
 
+            // First, calculate the total player count
+            for (Map.Entry<String, List<String>> entry : playerList.entrySet()) {
+                List<String> players = entry.getValue();
+                playerCount += players.size();
+            }
 
+            // Now create the YAML string with the updated playerCount
+            StringBuilder yaml = new StringBuilder("**Online players (" + playerCount + "):**\n```yaml\n");
+
+            // Append the individual server players list in YAML format
             for (Map.Entry<String, List<String>> entry : playerList.entrySet()) {
                 String serverName = entry.getKey();
                 List<String> players = entry.getValue();
-                playerCount += players.size();
 
-                String line = buildServerLine(serverName, players);
+                // Clean the server name: capitalize first letter and replace dashes with spaces
+                String cleanedServerName = cleanServerName(serverName);
 
-                desc.append(line).append("\n");
+                // Format the line with the cleaned server name
+                String line = cleanedServerName + ": " + String.join(", ", players);
+                yaml.append(line).append("\n");
             }
+
+            yaml.append("```");
+            event.getChannel().sendMessage(yaml.toString()).queue();
         }
-
-
-        builder
-                .setTitle("Total players: " + playerCount)
-                .setDescription(desc.toString())
-                .setColor(new Color(5154580))
-        ;
-
-
-        event.getChannel().sendMessageEmbeds(builder.build()).
-
-                queue();
     }
+
 
     private String buildServerLine(String server, List<String> players) {
         String line = "[" + server + "] (" + players.size() + "): ";
@@ -130,7 +130,7 @@ public class Addon extends SimpleAddon {
 
 
         final JDA jda = bot.getJda();
-        final long discordChannelId = 1229202833480486913L;
+        final long discordChannelId = 1363438876374470718L;
         final GuildChannel channel = jda.getGuildChannelById(discordChannelId);
 
         if (!(channel instanceof GuildMessageChannel guildChannel)) {
@@ -154,4 +154,22 @@ public class Addon extends SimpleAddon {
         // Regular expression to check for one word (no spaces)
         return str != null && str.matches("^[a-zA-Z0-9]+$");
     }
+    // Helper function to clean server names
+    private String cleanServerName(String serverName) {
+        // Capitalize first letter and replace dashes with spaces
+        String[] parts = serverName.split("_");
+        StringBuilder cleanedName = new StringBuilder();
+
+        for (String part : parts) {
+            // Capitalize the first letter of each part
+            if (!cleanedName.isEmpty()) {
+                cleanedName.append(" ");
+            }
+            cleanedName.append(part.substring(0, 1).toUpperCase()).append(part.substring(1).toLowerCase());
+        }
+
+        return cleanedName.toString();
+    }
 }
+
+
