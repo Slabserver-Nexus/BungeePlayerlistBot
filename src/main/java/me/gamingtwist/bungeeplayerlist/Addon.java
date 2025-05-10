@@ -56,14 +56,14 @@ public class Addon extends SimpleAddon {
         LevenshteinDistance levenshtein = new LevenshteinDistance();
         int distance = levenshtein.apply(content.toLowerCase(), targetWord);
 
-        int hash = content.hashCode();
+//        int hash = content.hashCode();
 
         if (distance <= distance_threshold) {
-            handleCommand(event, distance, hash);
+            handleCommand(event, distance);
         }
     }
 
-    public void handleCommand(MessageReceivedEvent event, int distance, int hash) {
+    public void handleCommand(MessageReceivedEvent event, int distance) {
         Server server = Server.getInstance();
 
         int playerCount = 0;
@@ -73,7 +73,7 @@ public class Addon extends SimpleAddon {
 
             if (server.getOnlineCount() == 0) {
                 event.getChannel().sendMessage(
-                        mispletMessage("**No online players**",distance,hash)).queue();
+                        mispletMessage("**No online players**",distance)).queue();
                 return;
             }
 
@@ -87,7 +87,7 @@ public class Addon extends SimpleAddon {
 
             // Now create the YAML string with the updated playerCount
             StringBuilder yaml = new StringBuilder("**");
-            yaml.append(mispletMessage("Online players ",distance,hash));
+            yaml.append(mispletMessage("Online players ",distance));
             yaml.append("(").append(playerCount).append(")");
             yaml.append(":**\n```yaml\n");
 
@@ -100,7 +100,7 @@ public class Addon extends SimpleAddon {
                 String cleanedServerName = cleanServerName(serverName);
 
                 // Format the line with the cleaned server name
-                String line = mispletMessage(cleanedServerName,distance,hash) + ": " + mispletMessage(String.join(", ", players),distance,hash);
+                String line = mispletMessage(cleanedServerName,distance) + ": " + mispletMessage(String.join(", ", players),distance);
                 yaml.append(line).append("\n");
             }
 
@@ -110,10 +110,10 @@ public class Addon extends SimpleAddon {
     }
 
 
-    public String mispletMessage(String content, int distance, long seed) {
+    public String mispletMessage(String content, int distance) {
         if (distance <= 0) return content;
 
-        Random rand = new Random(seed);
+        Random rand = new Random();
         StringBuilder result = new StringBuilder(content);
 
         for (int i = 0; i < distance; i++) {
