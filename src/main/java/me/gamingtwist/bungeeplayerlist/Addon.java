@@ -1,8 +1,7 @@
 package me.gamingtwist.bungeeplayerlist;
 
 import java.awt.*;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 
 import eu.mcdb.universal.Server;
 import eu.mcdb.universal.ServerType;
@@ -18,12 +17,14 @@ import org.jetbrains.annotations.NotNull;
 import org.spicord.api.addon.SimpleAddon;
 import org.spicord.bot.DiscordBot;
 
-import java.util.Map;
+import java.util.List;
 import java.util.logging.Level;
 
 public class Addon extends SimpleAddon {
     private DiscordBot bot;
     private final BungeePlayerList plugin;
+
+    private static final Set<String> badWords = new HashSet<>(Arrays.asList("ass", "fuck", "sex"));
 
     public Addon(BungeePlayerList plugin) {
         super("BungeePlayerList", "bungeeplayerlist", "GamingTwist", "0.0.1");
@@ -55,13 +56,14 @@ public class Addon extends SimpleAddon {
         LevenshteinDistance levenshtein = new LevenshteinDistance();
         int distance = levenshtein.apply(content.toLowerCase(), targetWord);
 
+        int hash = content.hashCode();
+
         if (distance <= distance_threshold) {
-            handleCommand(event);
+            handleCommand(event, distance, hash);
         }
     }
 
-
-    public void handleCommand(MessageReceivedEvent event) {
+    public void handleCommand(MessageReceivedEvent event, int distance, int hash) {
         Server server = Server.getInstance();
 
         int playerCount = 0;
@@ -70,7 +72,8 @@ public class Addon extends SimpleAddon {
             desc = new StringBuilder();
 
             if (server.getOnlineCount() == 0) {
-                event.getChannel().sendMessage("**No online players**").queue();
+                event.getChannel().sendMessage(
+                        mispletMessage("**No online players**",distance,hash)).queue();
                 return;
             }
 
@@ -83,7 +86,10 @@ public class Addon extends SimpleAddon {
             }
 
             // Now create the YAML string with the updated playerCount
-            StringBuilder yaml = new StringBuilder("**Online players (" + playerCount + "):**\n```yaml\n");
+            StringBuilder yaml = new StringBuilder("**");
+            yaml.append(mispletMessage("Online players ",distance,hash));
+            yaml.append("(").append(playerCount).append(")");
+            yaml.append(":**\n```yaml\n");
 
             // Append the individual server players list in YAML format
             for (Map.Entry<String, List<String>> entry : playerList.entrySet()) {
@@ -94,7 +100,7 @@ public class Addon extends SimpleAddon {
                 String cleanedServerName = cleanServerName(serverName);
 
                 // Format the line with the cleaned server name
-                String line = cleanedServerName + ": " + String.join(", ", players);
+                String line = mispletMessage(cleanedServerName,distance,hash) + ": " + mispletMessage(String.join(", ", players),distance,hash);
                 yaml.append(line).append("\n");
             }
 
@@ -103,6 +109,49 @@ public class Addon extends SimpleAddon {
         }
     }
 
+
+    public String mispletMessage(String content, int distance, long seed) {
+        if (distance <= 0) return content;
+
+        Random rand = new Random(seed);
+        StringBuilder result = new StringBuilder(content);
+
+        for (int i = 0; i < distance; i++) {
+            int index = rand.nextInt(result.length());
+            char original = result.charAt(index);
+
+            // Only modify letters
+            if (!Character.isLetter(original)) continue;
+
+            // Generate a different random letter
+            char replacement;
+            do {
+                replacement = (char) ('a' + rand.nextInt(26));
+            } while (Character.toLowerCase(original) == replacement);
+
+            // Preserve case
+            if (Character.isUpperCase(original)) {
+                replacement = Character.toUpperCase(replacement);
+            }
+
+            result.setCharAt(index, replacement);
+        }
+
+        return result.toString();
+    }
+
+    public static boolean findProfanities(String input) {
+        String[] words = input.toLowerCase().split("\\W+");
+
+        for (String word : words) {
+            for (String badWord : badWords) {
+                if (word.contains(badWord)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
 
     private String buildServerLine(String server, List<String> players) {
         String line = "[" + server + "] (" + players.size() + "): ";
