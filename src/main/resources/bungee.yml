@@ -1,3 +1,5 @@
 name: BungeePlayerListBot
 version: '1.0-SNAPSHOT'
 main: me.gamingtwist.bungeeplayerlist.BungeePlayerList
+depends:
+  - Spicord
