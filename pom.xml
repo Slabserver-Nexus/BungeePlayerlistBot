@@ -51,13 +51,13 @@
     </build>
 
     <repositories>
-        <repository>
+        <!-- <repository>
             <id>sonatype</id>
             <url>https://oss.sonatype.org/content/repositories/snapshots</url>
             <snapshots>
                 <enabled>true</enabled>
             </snapshots>
-        </repository>
+        </repository> -->
         <repository>
             <id>spicord-repo</id>
             <url>https://repo.spicord.org/</url>
@@ -68,7 +68,7 @@
         <dependency>
             <groupId>net.md-5</groupId>
             <artifactId>bungeecord-api</artifactId>
-            <version>1.21-R0.1-SNAPSHOT</version>
+            <version>1.21-R0.3</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
