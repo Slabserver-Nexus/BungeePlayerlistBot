@@ -22,7 +22,7 @@ public class Addon extends SimpleAddon {
     private final BungeePlayerList plugin;
 
     public Addon(BungeePlayerList plugin) {
-        super("BungeePlayerListBot", "bungeeplayerlistbot", "GamingTwist", "0.0.1");
+        super("BungeePlayerList", "bungeeplayerlist", "GamingTwist", "0.0.1");
         this.plugin = plugin;
     }
 
