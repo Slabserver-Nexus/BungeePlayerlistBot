@@ -1,17 +1,14 @@
 package me.gamingtwist.bungeeplayerlist;
 
-import java.awt.*;
 import java.util.*;
 
 import eu.mcdb.universal.Server;
 import eu.mcdb.universal.ServerType;
-import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.channel.middleman.GuildChannel;
 import net.dv8tion.jda.api.entities.channel.middleman.GuildMessageChannel;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
-import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import org.apache.commons.text.similarity.LevenshteinDistance;
 import org.jetbrains.annotations.NotNull;
 import org.spicord.api.addon.SimpleAddon;
@@ -23,8 +20,6 @@ import java.util.logging.Level;
 public class Addon extends SimpleAddon {
     private DiscordBot bot;
     private final BungeePlayerList plugin;
-
-    private static final Set<String> badWords = new HashSet<>(Arrays.asList("ass", "fuck", "sex"));
 
     public Addon(BungeePlayerList plugin) {
         super("BungeePlayerList", "bungeeplayerlist", "GamingTwist", "0.0.1");
@@ -53,10 +48,7 @@ public class Addon extends SimpleAddon {
         int distance_threshold = plugin.config.getConfig().getInt("distance");
 
         // Calculate Levenshtein distance
-        LevenshteinDistance levenshtein = new LevenshteinDistance();
-        int distance = levenshtein.apply(content.toLowerCase(), targetWord);
-
-//        int hash = content.hashCode();
+        int distance = LevenshteinDistance.getDefaultInstance().apply(content.toLowerCase(), targetWord);
 
         if (distance <= distance_threshold) {
             handleCommand(event, distance);
@@ -66,10 +58,8 @@ public class Addon extends SimpleAddon {
     public void handleCommand(MessageReceivedEvent event, int distance) {
         Server server = Server.getInstance();
 
-        int playerCount = 0;
-        StringBuilder desc = null;
         if (Server.getServerType() == ServerType.BUNGEECORD) {
-            desc = new StringBuilder();
+            int playerCount;
 
             if (server.getOnlineCount() == 0) {
                 event.getChannel().sendMessage(
@@ -79,11 +69,7 @@ public class Addon extends SimpleAddon {
 
             Map<String, List<String>> playerList = server.getServersAndPlayers();
 
-            // First, calculate the total player count
-            for (Map.Entry<String, List<String>> entry : playerList.entrySet()) {
-                List<String> players = entry.getValue();
-                playerCount += players.size();
-            }
+            playerCount = server.getOnlineCount();
 
             // Now create the YAML string with the updated playerCount
             StringBuilder yaml = new StringBuilder("**");
@@ -121,7 +107,7 @@ public class Addon extends SimpleAddon {
             char original = result.charAt(index);
 
             // Only modify letters
-            if (!Character.isLetter(original)) continue;
+            if (!Character.isLetter(original)) { i--; continue; }
 
             // Generate a different random letter
             char replacement;
@@ -140,34 +126,6 @@ public class Addon extends SimpleAddon {
         return result.toString();
     }
 
-    public static boolean findProfanities(String input) {
-        String[] words = input.toLowerCase().split("\\W+");
-
-        for (String word : words) {
-            for (String badWord : badWords) {
-                if (word.contains(badWord)) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    private String buildServerLine(String server, List<String> players) {
-        String line = "[" + server + "] (" + players.size() + "): ";
-        line += String.join(", ", escapeUnderscores(players));
-        return line;
-    }
-
-    private String[] escapeUnderscores(String... players) {
-        return escapeUnderscores(Arrays.asList(players));
-    }
-
-    private String[] escapeUnderscores(List<String> players) {
-        return players.stream()
-                .map(s -> s.replace("_", "\\_"))
-                .toArray(String[]::new);
-    }
 
     public void sendMessage(@NotNull String message) {
 
@@ -179,7 +137,7 @@ public class Addon extends SimpleAddon {
 
 
         final JDA jda = bot.getJda();
-        final long discordChannelId = 1363438876374470718L;
+        final long discordChannelId = Long.parseLong(plugin.config.getConfig().get("channel").toString());
         final GuildChannel channel = jda.getGuildChannelById(discordChannelId);
 
         if (!(channel instanceof GuildMessageChannel guildChannel)) {
@@ -210,7 +168,7 @@ public class Addon extends SimpleAddon {
         StringBuilder cleanedName = new StringBuilder();
 
         for (String part : parts) {
-            // Capitalize the first letter of each part
+            if (part.isEmpty()) continue;
             if (!cleanedName.isEmpty()) {
                 cleanedName.append(" ");
             }

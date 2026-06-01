@@ -1,4 +1,12 @@
 # config.yml
-channel: ""
+
+# The Discord channel ID to listen for commands and send messages to.
+# Right-click the channel in Discord (with Developer Mode enabled) and copy the ID.
+channel: "0"
+
+# The word users must type (approximately) to trigger the player list.
 list-command: "playerlist"
+
+# Maximum Levenshtein distance from list-command that still triggers the response.
+# 0 = exact match only, higher values allow more typos.
 distance: 3
