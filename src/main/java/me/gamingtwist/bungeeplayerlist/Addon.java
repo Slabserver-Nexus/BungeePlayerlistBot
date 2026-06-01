@@ -22,14 +22,14 @@ public class Addon extends SimpleAddon {
     private final BungeePlayerList plugin;
 
     public Addon(BungeePlayerList plugin) {
-        super("BungeePlayerList", "bungeeplayerlist", "GamingTwist", "0.0.1");
+        super("BungeePlayerListBot", "bungeeplayerlistbot", "GamingTwist", "0.0.1");
         this.plugin = plugin;
     }
 
     @Override
     public void onLoad(DiscordBot bot) {
         this.bot = bot;
-        plugin.log(Level.INFO, "Loaded HuskChat Spicord addon");
+        plugin.log(Level.INFO, "Loaded BungeePlayerListBot Spicord addon");
     }
 
     @Override
